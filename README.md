@@ -6,10 +6,12 @@ A mobile-first emergency response tool that uses GPS to instantly surface nearby
 
 ```
 roadsos/
-├── backend/          → Node.js + Express + Prisma + MySQL + Socket.io
-├── web-admin/        → React + Vite + TailwindCSS admin dashboard
-├── mobile/           → React Native + Expo mobile app
-└── docker-compose.yml → MySQL + Redis containers
+├── backend/            → Node.js API + Socket.io Server + MySQL + Prisma
+├── web-admin/          → React Vite Super Admin Dashboard
+├── web-responder/      → React Vite Dashboard for Hospitals & Police
+├── mobile/             → React Native Victim SOS App
+├── mobile-ambulance/   → React Native Ambulance Driver App
+└── docker-compose.yml   → MySQL + Redis containers
 ```
 
 ## Quick Start

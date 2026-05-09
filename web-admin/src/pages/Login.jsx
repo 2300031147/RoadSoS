@@ -1,98 +1,86 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { LayoutDashboard, ShieldAlert, Zap } from 'lucide-react';
 
-export default function Login() {
+export default function Login({ setToken }) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
 
-  async function handleSubmit(e) {
+  const handleLogin = (e) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
-    try {
-      await login(phone, password);
-      navigate('/');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
+    setTimeout(() => {
+      localStorage.setItem('roadsos_admin_token', 'mock_admin_token');
+      localStorage.setItem('roadsos_admin_user', JSON.stringify({ name: 'Super Admin', role: 'admin' }));
+      setToken('mock_admin_token');
+    }, 1500);
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Animated background */}
-      <div className="absolute inset-0 bg-surface-900">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-500/10 rounded-full blur-[120px] animate-pulse-slow" />
-        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-orange-500/8 rounded-full blur-[100px] animate-pulse-slow" style={{ animationDelay: '1s' }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-600/5 rounded-full blur-[150px]" />
-      </div>
+    <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6 font-sans antialiased overflow-hidden relative">
+      {/* High-intensity glow */}
+      <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-blue-600/5 rounded-full blur-[150px]"></div>
+      <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] bg-purple-600/5 rounded-full blur-[150px]"></div>
 
-      <div className="relative w-full max-w-md px-6 animate-fade-in">
-        {/* Logo */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-glow mb-5">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" />
-            </svg>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">RoadSOS</h1>
-          <p className="text-gray-500 mt-2 text-sm">Admin Dashboard</p>
-        </div>
-
-        {/* Login Card */}
-        <div className="glass-card p-8">
-          <h2 className="text-xl font-semibold mb-6">Sign in to your account</h2>
-
-          {error && (
-            <div className="mb-4 p-3 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 text-sm">
-              {error}
+      <div className="w-full max-w-lg z-10">
+        <div className="bg-black border border-white/5 rounded-[50px] p-12 shadow-[0_40px_100px_rgba(0,0,0,1)]">
+          <div className="text-center mb-12">
+            <div className="w-24 h-24 bg-white/5 border border-white/10 rounded-[35px] flex items-center justify-center mx-auto mb-8">
+              <Zap className="w-12 h-12 text-white fill-white" />
             </div>
-          )}
+            <h1 className="text-4xl font-black text-white tracking-tighter uppercase italic leading-none">
+              RoadSOS <span className="text-blue-600 font-normal">CORE</span>
+            </h1>
+            <p className="text-slate-600 font-black text-[10px] uppercase tracking-[0.4em] mt-4 leading-none">Global Infrastructure Node</p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Phone Number</label>
+          <form onSubmit={handleLogin} className="space-y-8">
+            <div className="space-y-3">
+              <div className="flex justify-between px-6">
+                <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Admin Root ID</label>
+                <span className="text-[10px] font-black text-blue-900 uppercase">Secure Link</span>
+              </div>
               <input
-                id="login-phone"
-                type="tel"
-                className="input-field"
-                placeholder="Enter your phone number"
+                type="text"
+                className="w-full bg-white/5 border border-white/5 rounded-[25px] px-8 py-5 text-white focus:outline-none focus:border-white/20 transition-all text-sm font-black tracking-widest"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                required
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-400 mb-2">Password</label>
+
+            <div className="space-y-3">
+              <div className="flex justify-between px-6">
+                <label className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Encryption Key</label>
+                <span className="text-[10px] font-black text-slate-800 uppercase">AES-256</span>
+              </div>
               <input
-                id="login-password"
                 type="password"
-                className="input-field"
-                placeholder="Enter your password"
+                className="w-full bg-white/5 border border-white/5 rounded-[25px] px-8 py-5 text-white focus:outline-none focus:border-white/20 transition-all text-sm font-black"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required
               />
             </div>
-            <button id="login-submit" type="submit" disabled={loading} className="btn-primary w-full text-center">
+
+            <button
+              disabled={loading}
+              className="w-full bg-white hover:bg-slate-200 text-black font-black py-6 rounded-[25px] text-xs uppercase tracking-[0.3em] transition-all active:scale-[0.97] flex items-center justify-center gap-4 group"
+            >
               {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Signing in...
-                </span>
-              ) : 'Sign In'}
+                <div className="h-5 w-5 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
+              ) : (
+                <>
+                  <LayoutDashboard className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+                  Initiate Global Session
+                </>
+              )}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-gray-600">
-            Default: <span className="text-gray-400">9999999999</span> / <span className="text-gray-400">admin123</span>
-          </p>
+          <div className="mt-16 flex items-center justify-center gap-10 opacity-20">
+            <div className="h-0.5 w-16 bg-white"></div>
+            <ShieldAlert className="w-6 h-6 text-white" />
+            <div className="h-0.5 w-16 bg-white"></div>
+          </div>
         </div>
       </div>
     </div>

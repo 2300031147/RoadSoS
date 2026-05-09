@@ -40,28 +40,31 @@ app.set('notificationQueue', notificationQueue);
 app.use(helmet());
 app.use(compression());
 app.use(cors({ origin: allowedOrigins }));
-app.use(express.json());
-app.use(morgan('dev'));
-
 // Rate Limiting
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 150, // limit each IP to 150 requests per windowMs
+  windowMs: 15 * 60 * 1000,
+  limit: 150,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many requests from this IP, please try again later.' }
+  message: { error: 'Too many requests from this IP.' }
 });
 
 const authLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  limit: 20, // 20 auth attempts per hour
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Too many authentication attempts, please try again later.' }
+  windowMs: 60 * 60 * 1000,
+  limit: 10, // Harder limit for auth (10 attempts/hour)
+  message: { error: 'Security lockdown: too many login attempts.' }
 });
 
+const sosTriggerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  limit: 3, // Only 3 SOS triggers per hour per user (prevent spam)
+  message: { error: 'Emergency limit reached. If this is a real emergency, contact local authorities directly.' }
+});
+
+app.use(express.json({ limit: '10kb' })); // Prevent large JSON attacks
 app.use('/api/', apiLimiter);
 app.use('/api/auth', authLimiter);
+app.use('/api/incidents/trigger', sosTriggerLimiter);
 
 // Health check
 app.get('/api/health', (req, res) => {

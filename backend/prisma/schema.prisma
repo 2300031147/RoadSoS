@@ -17,6 +17,8 @@ model User {
   insuranceInfo String?            @db.Text
   role          String             @default("user") @db.VarChar(20)
   createdAt     DateTime           @default(now())
+  serviceId     Int?
+  service       Service?           @relation(fields: [serviceId], references: [id])
   contacts      EmergencyContact[]
   incidents     Incident[]
 
@@ -44,6 +46,7 @@ model Service {
   lng         Decimal             @db.Decimal(10, 7)
   isAvailable Boolean             @default(true)
   createdAt   DateTime            @default(now())
+  users       User[]
   responders  IncidentResponder[]
   locations   ResponderLocation[]
 
@@ -60,6 +63,7 @@ model Incident {
   createdAt  DateTime            @default(now())
   resolvedAt DateTime?
   user       User                @relation(fields: [userId], references: [id])
+  vitals     PatientVitals?
   responders IncidentResponder[]
   locations  ResponderLocation[]
 
@@ -91,4 +95,19 @@ model ResponderLocation {
   service    Service  @relation(fields: [serviceId], references: [id])
 
   @@map("responder_locations")
+}
+
+model PatientVitals {
+  id               Int      @id @default(autoincrement())
+  incidentId       Int      @unique
+  heartRate        Int?
+  bloodPressureSys Int?
+  bloodPressureDia Int?
+  oxygenLevel      Int?
+  consciousness    String?  @db.VarChar(50)
+  traumaDetails    String?  @db.Text
+  updatedAt        DateTime @updatedAt
+  incident         Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@map("patient_vitals")
 }

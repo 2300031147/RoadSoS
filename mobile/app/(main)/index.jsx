@@ -5,6 +5,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useLocation } from '../../hooks/useLocation';
 import { useAuth } from '../../hooks/useAuth';
 import { useActiveIncident } from '../../hooks/useActiveIncident';
+import { useSocket } from '../../hooks/useSocket';
 import { serviceApi, incidentApi } from '../../services/api';
 import { cacheServices, getCachedServices } from '../../services/cache';
 import { shareLocation, shareViaWhatsApp } from '../../services/share';
@@ -18,9 +19,9 @@ import { Config } from '../../constants/config';
 const { height } = Dimensions.get('window');
 
 export default function MapScreen() {
-  const { location, loading: locLoading, error: locError } = useLocation();
+  const { location, loading: locLoading, error: locError, startWatching, stopWatching } = useLocation();
   const { user } = useAuth();
-  const { setActiveIncident, isActive: hasActiveIncident } = useActiveIncident();
+  const { incident, setActiveIncident, isActive: hasActiveIncident } = useActiveIncident();
   const [selectedService, setSelectedService] = useState(null);
   const [showServiceList, setShowServiceList] = useState(false);
   const [toast, setToast] = useState({ visible: false, message: '', type: 'info' });
@@ -46,7 +47,9 @@ export default function MapScreen() {
     refetchInterval: 60000,
   });
 
-  // SOS mutation
+      // SOS mutation
+  const { emit } = useSocket();
+
   const sosMutation = useMutation({
     mutationFn: () => incidentApi.triggerSOS(location.lat, location.lng),
     onSuccess: async (data) => {
@@ -61,6 +64,15 @@ export default function MapScreen() {
         body: `${count} emergency responders have been dispatched to your location.`,
         data: { incidentId: data.incident.id },
         channelId: 'sos',
+      });
+
+      // Start real-time tracking emission via socket
+      startWatching((coords) => {
+        emit('location:push', {
+          incidentId: data.incident.id,
+          lat: coords.lat,
+          lng: coords.lng
+        });
       });
 
       // Offer to share location
@@ -95,7 +107,9 @@ export default function MapScreen() {
       'This will alert nearby emergency services and share your location.\n\nContinue?',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'SEND SOS', style: 'destructive', onPress: () => sosMutation.mutate() },
+        { text: 'SEND SOS', style: 'destructive', onPress: () => {
+          sosMutation.mutate();
+        } },
       ]
     );
   }
@@ -129,8 +143,26 @@ export default function MapScreen() {
               description={`${svc.type} · ${svc.distanceMeters}m · ~${svc.etaMinutes}min`}
               pinColor={ServiceColors[svc.type] || Colors.primary}
               onPress={() => setSelectedService(svc)}
+              opacity={hasActiveIncident ? 0.3 : 1} // Fade out idle services during active incident
             />
           ))}
+
+          {/* Zomato-style Live Ambulance Tracking */}
+          {hasActiveIncident && incident?.responders?.map((r) => {
+            if (r.status === 'arrived') return null;
+            const liveLoc = incident.latestLocations?.[r.serviceId] || r.service;
+            if (!liveLoc?.lat || !liveLoc?.lng) return null;
+            return (
+              <Marker
+                key={`live-${r.id}`}
+                coordinate={{ latitude: Number(liveLoc.lat), longitude: Number(liveLoc.lng) }}
+                title={`${r.service?.name} (En Route)`}
+                description="Live Location"
+                pinColor={Colors.warning}
+                zIndex={999}
+              />
+            );
+          })}
         </MapView>
       ) : (
         <View style={s.mapPlaceholder}>
@@ -196,8 +228,15 @@ export default function MapScreen() {
       {/* Active incident banner */}
       {hasActiveIncident && (
         <View style={s.activeBanner}>
-          <View style={s.activeDot} />
-          <Text style={s.activeText}>Active incident — check Tracker tab</Text>
+          <View style={s.activeDotPulse} />
+          <View>
+            <Text style={s.activeText}>
+              {incident?.responders?.some(r => r.status === 'en_route') 
+                ? '🚑 Ambulance en route...' 
+                : '📡 Help is being dispatched...'}
+            </Text>
+            <Text style={s.activeSubtext}>Tap for live tracking & vitals</Text>
+          </View>
         </View>
       )}
     </View>
@@ -222,7 +261,8 @@ const s = StyleSheet.create({
   closePreview: { position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: Colors.surface, justifyContent: 'center', alignItems: 'center' },
   closeText: { color: Colors.textMuted, fontSize: 14, fontWeight: FontWeight.bold },
   sosWrap: { position: 'absolute', bottom: 28, alignSelf: 'center' },
-  activeBanner: { position: 'absolute', bottom: 140, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.errorBg, borderRadius: Radius.lg, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, gap: 8, borderWidth: 1, borderColor: Colors.errorBorder },
-  activeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.error },
-  activeText: { color: Colors.error, fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
+  activeBanner: { position: 'absolute', bottom: 140, left: Spacing.lg, right: Spacing.lg, flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.errorBg, borderRadius: Radius.lg, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, gap: 12, borderWidth: 1, borderColor: Colors.errorBorder, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 5 },
+  activeDotPulse: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.error },
+  activeText: { color: Colors.error, fontSize: FontSize.md, fontWeight: FontWeight.bold },
+  activeSubtext: { color: 'rgba(239, 68, 68, 0.7)', fontSize: FontSize.xs, fontWeight: FontWeight.semibold, marginTop: 2 },
 });

@@ -76,6 +76,35 @@ export default function IncidentScreen() {
         <Button title="📤 Share Live Location" variant="secondary" size="sm" onPress={handleShare} style={{ marginTop: Spacing.lg }} />
       </Card>
 
+      {/* Patient Vitals Card (Live Sync) */}
+      {incident?.vitals && (
+        <Card style={s.vitalsCard}>
+          <Text style={s.vitalsTitle}>📋 Medical Status (Live Sync)</Text>
+          <View style={s.vitalsGrid}>
+            <View style={s.vitalsItem}>
+              <Text style={s.vitalsLabel}>Heart Rate</Text>
+              <Text style={s.vitalsValue}>{incident.vitals.heartRate || '--'} bpm</Text>
+            </View>
+            <View style={s.vitalsItem}>
+              <Text style={s.vitalsLabel}>SpO2</Text>
+              <Text style={s.vitalsValue}>{incident.vitals.oxygenLevel || '--'} %</Text>
+            </View>
+            <View style={s.vitalsItem}>
+              <Text style={s.vitalsLabel}>BP</Text>
+              <Text style={s.vitalsValue}>
+                {incident.vitals.bloodPressureSys || '--'}/{incident.vitals.bloodPressureDia || '--'}
+              </Text>
+            </View>
+          </View>
+          {incident.vitals.traumaDetails && (
+            <View style={s.traumaDetails}>
+              <Text style={s.vitalsLabel}>Paramedic Notes</Text>
+              <Text style={s.traumaText}>{incident.vitals.traumaDetails}</Text>
+            </View>
+          )}
+        </Card>
+      )}
+
       {/* Responders section */}
       <Text style={s.sectionTitle}>Responder Status</Text>
 
@@ -174,4 +203,12 @@ const s = StyleSheet.create({
   timelineContent: { flex: 1, paddingTop: 6, paddingBottom: 8 },
   timelineLabel: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold, color: Colors.textDim },
   timelineTime: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
+  vitalsCard: { marginBottom: Spacing.xl, borderLeftWidth: 4, borderLeftColor: Colors.success },
+  vitalsTitle: { fontSize: FontSize.md, fontWeight: FontWeight.bold, color: Colors.textPrimary, marginBottom: Spacing.md },
+  vitalsGrid: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
+  vitalsItem: { flex: 1, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: Radius.sm, padding: Spacing.sm, alignItems: 'center' },
+  vitalsLabel: { fontSize: 10, color: Colors.textMuted, textTransform: 'uppercase', marginBottom: 2 },
+  vitalsValue: { fontSize: FontSize.sm, fontWeight: FontWeight.bold, color: Colors.success },
+  traumaDetails: { marginTop: Spacing.sm, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
+  traumaText: { fontSize: FontSize.xs, color: Colors.textSecondary, fontStyle: 'italic' },
 });

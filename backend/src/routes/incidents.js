@@ -2,7 +2,7 @@ const router = require('express').Router();
 const { body, query, param } = require('express-validator');
 const { authenticate } = require('../middleware/auth');
 const validate = require('../middleware/validate');
-const { triggerSOS, getIncident, getHistory, updateStatus, postLocation, updateResponderStatus } = require('../controllers/incidentController');
+const { triggerSOS, getIncident, getHistory, updateStatus, postLocation, updateResponderStatus, updateVitals } = require('../controllers/incidentController');
 
 router.post(
   '/sos',
@@ -63,6 +63,22 @@ router.patch(
   ],
   validate,
   updateResponderStatus
+);
+
+router.post(
+  '/:id/vitals',
+  authenticate,
+  [
+    param('id').isInt(),
+    body('heartRate').optional().isInt(),
+    body('bloodPressureSys').optional().isInt(),
+    body('bloodPressureDia').optional().isInt(),
+    body('oxygenLevel').optional().isInt(),
+    body('consciousness').optional().isString(),
+    body('traumaDetails').optional().isString()
+  ],
+  validate,
+  updateVitals
 );
 
 module.exports = router;

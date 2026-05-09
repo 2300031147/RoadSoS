@@ -8,7 +8,7 @@ const { generateToken } = require('../middleware/auth');
  */
 async function register(req, res, next) {
   try {
-    const { name, phone, password, bloodGroup, allergies, insuranceInfo } = req.body;
+    const { name, phone, password, bloodGroup, allergies, insuranceInfo, role, serviceId } = req.body;
 
     // Check if user exists
     const existing = await prisma.user.findUnique({ where: { phone } });
@@ -26,6 +26,8 @@ async function register(req, res, next) {
         bloodGroup: bloodGroup || null,
         allergies: allergies || null,
         insuranceInfo: insuranceInfo || null,
+        role: role || 'user',
+        serviceId: serviceId ? parseInt(serviceId) : null,
       },
     });
 

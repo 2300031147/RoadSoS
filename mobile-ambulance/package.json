@@ -1,0 +1,28 @@
+{
+  "name": "roadsos-ambulance",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "1.23.1",
+    "@tanstack/react-query": "^5.28.9",
+    "expo": "~50.0.14",
+    "expo-constants": "~15.4.5",
+    "expo-linking": "~6.2.2",
+    "expo-location": "~16.5.5",
+    "expo-router": "~3.4.8",
+    "expo-status-bar": "~1.11.1",
+    "react": "18.2.0",
+    "react-native": "0.73.6",
+    "react-native-maps": "1.10.0",
+    "react-native-safe-area-context": "4.8.2",
+    "react-native-screens": "~3.29.0",
+    "socket.io-client": "^4.7.5"
+  },
+  "private": true
+}
